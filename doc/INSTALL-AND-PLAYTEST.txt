@@ -1,0 +1,39 @@
+AGORAPHOBIA 0.1.0
+The great indoors awaits.
+
+INSTALL
+
+1. Unzip Agoraphobia-0.1.0-playtest.zip. Inside is
+   agoraphobia-0.1.0.jar. Keep that JAR intact.
+2. In the Minecraft Launcher, run Minecraft Java Edition 26.4.1 once,
+   then quit the game.
+3. Go to https://files.minecraftforge.net/net/minecraftforge/forge/
+   Select Minecraft 26.4.1 and download the Installer for Forge 68.0.2.
+   If you get an ad page, wait for Skip. Open the installer with Java 25
+   and choose Install client. If double-clicking fails, run
+   java -jar forge-26.4.1-68.0.2-installer.jar
+   from the folder where you downloaded it.
+4. In the Minecraft Launcher, open Installations and find the Forge
+   26.4.1 profile. Use its folder icon to open the game folder. Put
+   agoraphobia-0.1.0.jar in the mods folder. Create mods if it is missing.
+5. Launch the Forge profile. Look for Agoraphobia in the Mods menu,
+   then make a fresh Survival world for testing.
+
+PLAYTEST
+
+- Stand under open sky. Expect half a heart of damage about every
+  3 seconds in daytime and every 6 seconds at night. With cheats on,
+  use /time set 6000 for noon and /time set 18000 for midnight.
+- Try a stone roof with no walls, a tree canopy, a glass roof, and a slab
+  roof. Each should keep you safe. Open rain and swimming under open sky
+  should still let exposure damage through.
+- Duck under a roof just before the next hit. Then step outside again.
+  You should get a full fresh wait before taking damage.
+- Try wearing armor outdoors. Ordinary armor should not reduce exposure
+  damage. If exposure kills you, look for the custom death message.
+- If you try multiplayer, use the same JAR on the Forge server and each
+  player's Forge profile. Go outside at different times and check that
+  each player's damage starts on their own timer.
+
+Tell me what you tried, what happened, and what you expected. If the game
+won't start, send a screenshot of the error and your Minecraft/Forge versions.

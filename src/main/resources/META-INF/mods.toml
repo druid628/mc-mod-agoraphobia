@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[68,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="Agoraphobia"
+authors="druid628"
+description='''An enterprise-grade solution to the problem of being outside.
+The great indoors awaits.'''
+
+[[dependencies.agoraphobia]]
+modId="forge"
+mandatory=true
+versionRange="[68.0.2,69)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.agoraphobia]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.4.1,26.4.2)"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,30 @@
+# Gradle caches and generated build artifacts
+/.gradle/
+/.gradle-user-home/
+/.kotlin/
+/build/
+/out/
+
+# Forge development instances (worlds, logs, and local configuration)
+/run/
+/run-data/
+
+# IntelliJ IDEA
+*.iml
+/.idea/
+
+# Eclipse
+/.classpath
+/.project
+/.settings/
+/bin/
+
+# Local diagnostics
+/hs_err_pid*.log
+/replay_pid*.log
+/*.hprof
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
