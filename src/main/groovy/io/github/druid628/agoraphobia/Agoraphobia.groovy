@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 package io.github.druid628.agoraphobia
 
 import groovy.transform.CompileStatic

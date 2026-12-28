@@ -40,6 +40,25 @@ repositories {
 
 jarJar.register()
 
+def correspondingSourceFile = layout.buildDirectory.file('distributions/agoraphobia-source.zip')
+def correspondingSource = tasks.register('correspondingSource', Zip) {
+    archiveFileName = 'agoraphobia-source.zip'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from('src') { into 'src' }
+    from('build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew', 'gradlew.bat',
+         'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.md')
+    from('gradle/wrapper') { into 'gradle/wrapper' }
+    from('LICENSES') { into 'LICENSES' }
+}
+
+tasks.named('jar') {
+    dependsOn correspondingSource
+    from(['LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.md']) { into 'META-INF' }
+    from(correspondingSourceFile) { into 'META-INF' }
+}
+
 tasks.named('jar') { archiveClassifier = 'slim' }
 tasks.named('jarJar') { archiveClassifier = null }
 

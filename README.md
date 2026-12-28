@@ -2,6 +2,10 @@
 
 **The great indoors awaits.**
 
+Agoraphobia's original source is licensed under [MPL 2.0](LICENSE). The mod JAR includes its corresponding source and retains the [third-party licences and notices](THIRD-PARTY-NOTICES.md). See [SOURCE.md](SOURCE.md) for extraction instructions.
+
+This is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.
+
 *Outside hurts.*
 
 Agoraphobia takes a simple premise and turns it into an entirely different way of surviving: the open sky is your enemy.
@@ -53,8 +57,8 @@ The project uses the following toolchain:
 | Component | Version |
 |---|---|
 | JDK | 25 |
-| Gradle | 9.7.1 |
-| ForgeGradle | 7.0.29 |
+| Gradle | 9.9.4 |
+| ForgeGradle | 7.0.42 |
 | Apache Groovy | 5.0.8 |
 | Spock | 2.4 for Groovy 5 |
 | Forge Jar-in-Jar | 0.2.3 |

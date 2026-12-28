@@ -1,5 +1,15 @@
 # Verification
 
+## MPL distribution check
+
+The MPL-labelled 0.1.0 build was verified separately from the earlier 0.1.0 artefact recorded below. Its SHA-256 is `1cab27a81c791ede65830b157893901460913e7506b8a088ae17870be7c2a0f2`.
+
+- `./gradlew clean build` passed all 19 Spock tests with JDK 25 and Gradle 9.9.4.
+- The outer JAR declared `MPL-2.0`, carried the canonical licence and third-party notice, and contained a source ZIP matching the local source files and build configuration.
+- The sole nested JAR matched the Apache Groovy 5.0.8 Maven Central binary byte for byte. Its upstream licence, notice, and additional ASM and ANTLR licence files were present.
+- The Forge 68.0.2 dedicated test server discovered bundled Groovy, reported `Done` in a fresh world, generated the same default exposure values, and shut down cleanly. No player connected during this smoke test.
+- The release workflow's packaging check passed locally. The GitHub and CurseForge publishing steps were not run.
+
 Verification establishes the behaviour demonstrated by a particular build under known conditions. It should not imply certainty beyond the scope of the tests performed.
 
 ## Agoraphobia 0.1.0

@@ -43,7 +43,7 @@ For further implementation context, consult the [developer guide](doc/developmen
 
 Keep generated JARs, build directories, local worlds, and logs out of repository commits.
 
-Submit only code and assets you have permission to contribute. Identify third-party material and its applicable licence, and discuss any licensing uncertainties with the maintainer before proceeding.
+Submit only code and assets you have permission to contribute. Original contributions to MPL-covered source and resources are submitted under [MPL 2.0](LICENSE). Identify third-party material, its provenance, and its applicable licence, and discuss licensing uncertainties with the maintainer before proceeding.
 
 Treat contributors and playtesters with respect. Constructive disagreement is welcome; criticism should concern the code, the reasoning, or the observed behaviour, rather than the individual.
 

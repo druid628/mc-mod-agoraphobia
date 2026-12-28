@@ -37,6 +37,16 @@ jobs:
           grep -Fx 'META-INF/mods.toml' "$RUNNER_TEMP/mod-entries.txt"
           grep -Fx 'META-INF/jarjar/metadata.json' "$RUNNER_TEMP/mod-entries.txt"
           grep -E '^META-INF/jarjar/groovy-[^/]+\.jar$' "$RUNNER_TEMP/mod-entries.txt"
+          grep -Fx 'META-INF/LICENSE' "$RUNNER_TEMP/mod-entries.txt"
+          grep -Fx 'META-INF/THIRD-PARTY-NOTICES.md' "$RUNNER_TEMP/mod-entries.txt"
+          grep -Fx 'META-INF/SOURCE.md' "$RUNNER_TEMP/mod-entries.txt"
+          grep -Fx 'META-INF/agoraphobia-source.zip' "$RUNNER_TEMP/mod-entries.txt"
+          groovy_entry=$(grep -E '^META-INF/jarjar/groovy-[^/]+\.jar$' "$RUNNER_TEMP/mod-entries.txt")
+          unzip -p "$MOD_JAR" "$groovy_entry" > "$RUNNER_TEMP/embedded-groovy.jar"
+          unzip -p "$RUNNER_TEMP/embedded-groovy.jar" META-INF/LICENSE > /dev/null
+          unzip -p "$RUNNER_TEMP/embedded-groovy.jar" META-INF/NOTICE > /dev/null
+          unzip -p "$MOD_JAR" META-INF/agoraphobia-source.zip > "$RUNNER_TEMP/corresponding-source.zip"
+          unzip -t "$RUNNER_TEMP/corresponding-source.zip"
       - name: Attach JAR to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +56,8 @@ jobs:
               gh release upload "$GITHUB_REF_NAME" "$MOD_JAR"
             fi
           else
-            gh release create "$GITHUB_REF_NAME" "$MOD_JAR" --verify-tag --generate-notes --prerelease
+            gh release create "$GITHUB_REF_NAME" "$MOD_JAR" --verify-tag --generate-notes --prerelease \
+              --notes "Corresponding MPL 2.0 source is inside the mod JAR at \`META-INF/agoraphobia-source.zip\`. This is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft."
           fi
       - name: Submit JAR to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
@@ -66,6 +77,7 @@ jobs:
           esac
           minecraft_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           notes=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)
+          notes=$(printf '%s\n\n%s\n' "$notes" 'Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.')
           metadata=$(jq -cn --arg notes "$notes" --arg version "$minecraft_version" \
             --arg channel "$CURSEFORGE_RELEASE_TYPE" \
             '{changelog: $notes, changelogType: "markdown", gameVersionNames: [$version, "Forge", "Client", "Server"], releaseType: $channel}')

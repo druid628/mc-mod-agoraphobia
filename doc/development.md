@@ -47,6 +47,8 @@ META-INF/jarjar/
 
 The `-slim.jar` is an intermediate build artefact and is not intended for distribution.
 
-The unclassified JAR is the distributable artefact. This distinction preserves the project's single-JAR installation model without requiring players or server administrators to install a separate Groovy runtime.
+The unclassified JAR is the distributable artefact. It includes Groovy and the corresponding Agoraphobia source ZIP under `META-INF/`. See [source extraction instructions](../SOURCE.md) and [third-party notices](../THIRD-PARTY-NOTICES.md). Players install only the outer JAR.
+
+The [resolved dependency inventory](dependency-inventory.md) records the audited build, runtime, and test classpaths. Recheck the licence and notice files of any component added to the distributable.
 
 Consult the [verification guide](verification.md) for the clean-install verification procedure.

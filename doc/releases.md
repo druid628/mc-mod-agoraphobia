@@ -46,6 +46,14 @@ Once configured, the tag-triggered workflow submits the same JAR and GitHub rele
 
 GitHub and CurseForge therefore receive the same release artefact, rather than independently built distributions.
 
+Publish the unclassified JAR with its embedded source ZIP, MPL licence, and upstream Groovy notices intact. For manual releases, include a visible source note such as “Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.” Verify the outer JAR and nested Groovy notices before publishing. See [SOURCE.md](../SOURCE.md) and [third-party notices](../THIRD-PARTY-NOTICES.md).
+
+Set the CurseForge project licence to MPL 2.0 for the newly licensed distribution. GitHub can detect the root licence once the change reaches the default branch. Historical uploads and the remote project settings require separate maintainer review.
+
+Include the following on the CurseForge listing and in any manually written release description, in keeping with the [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines).
+
+> This is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.
+
 To publish exclusively to GitHub, leave `CURSEFORGE_PROJECT_ID` unset.
 
 ### Retrying a failed release
