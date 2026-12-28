@@ -1,14 +1,52 @@
-# Developer guide
+# Developer Guide
 
-Use JDK 25 and run `./gradlew clean build` from the project root. ForgeGradle materializes mapped Minecraft sources on first use. That step downloads dependencies and can take several minutes.
+## Development environment
 
-| Area | Implementation |
-| --- | --- |
-| Versions and packaging | `gradle.properties`, `build.gradle`, and `gradle/wrapper/` |
-| Forge entry point, configuration, and shelter | `src/main/groovy/io/github/druid628/agoraphobia/Agoraphobia.groovy` |
-| Clock classification and per-player timers | `src/main/groovy/io/github/druid628/agoraphobia/domain/` |
-| Damage registry entry, armor bypass, and death text | `src/main/resources/data/` and `src/main/resources/assets/` |
+With JDK 25 installed, run the following command from the project root:
 
-At player tick end, the adapter checks exemptions, then scans the loaded column for shelter. The world-surface heightmap bounds the scan. If exposed, the adapter reads the dimension's default clock and advances that player's timer. At the threshold it calls vanilla `hurtServer` with the data-driven exposure damage type. Cover and exemptions clear the counter. Logout, respawn, dimension changes, and server stop also clear the relevant state.
+```bash
+./gradlew clean build
+```
 
-Gradle builds an unclassified release JAR with the Groovy runtime and Jar-in-Jar metadata under `META-INF/jarjar/`. The `-slim.jar` is an intermediate artifact. See [verification](verification.md) for the clean-install procedure.
+On its first invocation, ForgeGradle materialises the mapped Minecraft sources and downloads the requisite dependencies. This process may take several minutes.
+
+## Repository structure
+
+| Area of responsibility | Implementation |
+|---|---|
+| Version management, build configuration, and packaging | `gradle.properties`, `build.gradle`, and `gradle/wrapper/` |
+| Forge entry point, configuration, and shelter detection | `src/main/groovy/io/github/druid628/agoraphobia/Agoraphobia.groovy` |
+| Clock classification and per-player exposure timers | `src/main/groovy/io/github/druid628/agoraphobia/domain/` |
+| Damage registration, armour bypass, and death messages | `src/main/resources/data/` and `src/main/resources/assets/` |
+
+## Exposure lifecycle
+
+Exposure is evaluated on the server at the end of each player tick.
+
+The implementation separates exposure timing and clock classification from the Minecraft-specific concerns of shelter detection and damage application.
+
+Each evaluation follows a defined sequence:
+
+1. Determine whether the player is exempt from exposure.
+2. Examine the player's loaded block column for qualifying shelter, using the world-surface heightmap to bound the scan.
+3. Where the player remains exposed, determine the current time classification using the dimension's default clock.
+4. Advance the player's individual exposure timer.
+5. Upon reaching the applicable exposure threshold, invoke Minecraft's native `hurtServer` method using the registered, data-driven exposure damage type.
+
+Seeking shelter or entering an exempt state clears the exposure counter.
+
+Exposure state is also cleared upon logout, respawn, dimension changes, and server shutdown, preventing accumulated exposure from carrying across unrelated gameplay sessions or contexts.
+
+## Packaging and distribution
+
+Gradle produces an unclassified release JAR containing the mod and its bundled Groovy runtime, with the corresponding Jar-in-Jar metadata located beneath:
+
+```text
+META-INF/jarjar/
+```
+
+The `-slim.jar` is an intermediate build artefact and is not intended for distribution.
+
+The unclassified JAR is the distributable artefact. This distinction preserves the project's single-JAR installation model without requiring players or server administrators to install a separate Groovy runtime.
+
+Consult the [verification guide](verification.md) for the clean-install verification procedure.

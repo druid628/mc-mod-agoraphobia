@@ -8,7 +8,7 @@ class ExposureTrackerSpec extends Specification {
     private final settings = new ExposureSettings(1.0d, 60, 1.0d, 120)
     private final player = UUID.randomUUID()
 
-    def 'noon damage starts on tick 60 and repeats'() {
+    def 'at noon, damage occurs every 60 ticks of continuous exposure'() {
         when:
         def results = (1..120).collect { tracker.tick(player, true, 6_000, settings, policy) }
 
@@ -17,13 +17,13 @@ class ExposureTrackerSpec extends Specification {
         results[59].damage() == 1.0d
     }
 
-    def 'midnight damage starts on tick 120'() {
+    def 'at midnight, the first hit occurs after 120 ticks of continuous exposure'() {
         expect:
         (1..119).every { !tracker.tick(player, true, 18_000, settings, policy).shouldDamage() }
         tracker.tick(player, true, 18_000, settings, policy).damage() == 1.0d
     }
 
-    def 'cover immediately clears progress and leaving starts fresh'() {
+    def 'taking shelter clears elapsed exposure before the next hit'() {
         given:
         59.times { tracker.tick(player, true, 6_000, settings, policy) }
 
@@ -37,7 +37,7 @@ class ExposureTrackerSpec extends Specification {
         tracker.tick(player, true, 6_000, settings, policy).shouldDamage()
     }
 
-    def 'day-night transition retains progress and uses current interval'() {
+    def 'nightfall preserves elapsed exposure and applies the longer interval'() {
         given:
         59.times { tracker.tick(player, true, 11_999, settings, policy) }
 
@@ -48,7 +48,7 @@ class ExposureTrackerSpec extends Specification {
         tracker.tick(player, true, 12_000, settings, policy).shouldDamage()
     }
 
-    def 'sunrise applies the shorter interval immediately and resets progress'() {
+    def 'sunrise applies the shorter interval and a hit resets elapsed exposure'() {
         given:
         90.times { tracker.tick(player, true, 23_999, settings, policy) }
 
@@ -58,7 +58,7 @@ class ExposureTrackerSpec extends Specification {
         tracker.ticksFor(player) == 1
     }
 
-    def 'players have independent histories'() {
+    def 'each player accumulates exposure independently'() {
         given:
         def other = UUID.randomUUID()
         59.times { tracker.tick(player, true, 6_000, settings, policy) }
@@ -69,7 +69,7 @@ class ExposureTrackerSpec extends Specification {
         tracker.ticksFor(other) == 1
     }
 
-    def 'zero damage still resets the completed interval without damage'() {
+    def 'a zero-damage interval resets elapsed exposure without a hit'() {
         given:
         def disabledDay = new ExposureSettings(0.0d, 2, 1.0d, 120)
 

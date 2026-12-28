@@ -1,17 +1,94 @@
 # Verification
 
+Verification establishes the behaviour demonstrated by a particular build under known conditions. It should not imply certainty beyond the scope of the tests performed.
+
 ## Agoraphobia 0.1.0
 
-On JDK 25.0.2, `./gradlew clean build` passed all 18 Spock cases. The tested release JAR had SHA-256 `649522aab5f5b665faff7523d84bd7312b781f17e44d82e436ded70e1f2f327a`.
+### Build verification
 
-A fresh Minecraft Java 26.4.1 / Forge 68.0.2 dedicated installation on macOS arm64 loaded the release JAR as its sole mod. Forge discovered the embedded Groovy 5.0.8 dependency. The server initialized the world, reported `Done`, generated `world/serverconfig/agoraphobia-server.toml` with the expected defaults, and exited cleanly after `stop`.
+| Property | Result |
+|---|---|
+| JDK | 25.0.2 |
+| Build command | `./gradlew clean build` |
+| Spock specifications | 18 of 18 test cases passed |
+| Build result | Successful |
 
-The server logged hardware-reporting and LAN discovery warnings and completed startup. The smoke test had no connected player. Client and singleplayer launch, shelter geometry, damage, and multiplayer behavior remain covered by the [manual playtest checklist](../README.md#playtest-checklist).
+The release artefact subjected to verification has the following SHA-256 checksum:
 
-## Repeat the smoke test
+```text
+649522aab5f5b665faff7523d84bd7312b781f17e44d82e436ded70e1f2f327a
+```
 
-1. Build with `./gradlew clean build` on JDK 25.
-2. In an empty test directory, run the official Forge 26.4.1-68.0.2 installer with `java -jar <forge-installer.jar> --installServer`.
-3. Place `build/libs/agoraphobia-0.1.0.jar` in the test server's `mods/` directory. Leave that directory otherwise empty.
-4. Accept the Minecraft EULA in the test install if you agree to its terms, then run `bash run.sh nogui` or the Windows equivalent.
-5. Check `logs/latest.log` for Groovy discovery and `Done`. Confirm the generated server TOML, then enter `stop`.
+### Dedicated server smoke test
+
+The packaged mod was subjected to a smoke test using a fresh dedicated server installation under the following conditions:
+
+| Property | Environment |
+|---|---|
+| Platform | macOS arm64 |
+| Minecraft Java Edition | 26.4.1 |
+| Forge | 68.0.2 |
+| Embedded Groovy | 5.0.8 |
+| Installed mods | Agoraphobia only |
+
+The following behaviour was observed:
+
+- Forge successfully loaded the release JAR.
+- Forge discovered the embedded Groovy runtime without requiring a separate installation.
+- The server successfully initialised the world and reported `Done`.
+- The server generated `world/serverconfig/agoraphobia-server.toml` with the expected default values.
+- The server shut down cleanly upon receiving the `stop` command.
+
+Hardware-reporting and LAN discovery warnings were present in the server logs but did not prevent successful initialisation.
+
+### Verification boundaries
+
+No player connected to the server during the smoke test.
+
+The results therefore establish successful dedicated server initialisation, dependency discovery, configuration generation, and orderly shutdown. They do not, independently, establish correct in-game behaviour.
+
+Client and singleplayer initialisation, shelter geometry, exposure damage, and multiplayer behaviour remain subject to the [manual playtest checklist](../README.md#playtesting-and-verification).
+
+## Reproducing the smoke test
+
+The following procedure is intended to verify the distributable artefact independently of the development environment.
+
+1. With JDK 25 installed, build the project:
+
+   ```bash
+   ./gradlew clean build
+   ```
+
+2. Create an empty test directory and install the dedicated server using the official Forge 26.4.1-68.0.2 installer:
+
+   ```bash
+   java -jar <forge-installer.jar> --installServer
+   ```
+
+3. Copy the distributable artefact:
+
+   ```text
+   build/libs/agoraphobia-0.1.0.jar
+   ```
+
+   into the test server's `mods/` directory. Leave the directory otherwise empty to ensure that no additional mod or independently installed Groovy runtime influences the result.
+
+4. Review and accept the Minecraft EULA if you agree to its terms.
+
+5. Start the dedicated server:
+
+   ```bash
+   bash run.sh nogui
+   ```
+
+   On Windows, use the corresponding Windows launch script.
+
+6. Inspect `logs/latest.log` and verify the following:
+
+   - Discovery of the embedded Groovy dependency.
+   - Successful server initialisation, indicated by `Done`.
+   - Generation of the server configuration file with the expected defaults.
+
+7. Enter `stop` in the server console and confirm that the server shuts down cleanly.
+
+A successful smoke test establishes that the packaged mod can initialise within a clean, compatible Forge dedicated server environment without a separately installed Groovy runtime. Broader gameplay verification remains a distinct undertaking.

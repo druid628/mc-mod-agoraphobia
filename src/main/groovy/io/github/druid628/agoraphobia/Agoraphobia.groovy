@@ -37,10 +37,10 @@ final class Agoraphobia {
     Agoraphobia(FMLJavaModLoadingContext context) {
         def builder = new ForgeConfigSpec.Builder()
         builder.push('exposure')
-        dayDamage = builder.comment('Day damage in health points').defineInRange('dayDamage', 1d, 0d, 100d)
-        dayInterval = builder.defineInRange('dayIntervalTicks', 60, 1, Integer.MAX_VALUE)
-        nightDamage = builder.comment('Night damage in health points').defineInRange('nightDamage', 1d, 0d, 100d)
-        nightInterval = builder.defineInRange('nightIntervalTicks', 120, 1, Integer.MAX_VALUE)
+        dayDamage = builder.comment('Health points lost per exposure hit during the day. Set to 0 to disable daytime damage.').defineInRange('dayDamage', 1d, 0d, 100d)
+        dayInterval = builder.comment('Continuous exposure ticks required for a hit during the day.').defineInRange('dayIntervalTicks', 60, 1, Integer.MAX_VALUE)
+        nightDamage = builder.comment('Health points lost per exposure hit at night. Set to 0 to disable night-time damage.').defineInRange('nightDamage', 1d, 0d, 100d)
+        nightInterval = builder.comment('Continuous exposure ticks required for a hit at night.').defineInRange('nightIntervalTicks', 120, 1, Integer.MAX_VALUE)
         builder.pop()
         context.registerConfig(ModConfig.Type.SERVER, builder.build())
         TickEvent.PlayerTickEvent.Post.BUS.addListener(this::tick)
@@ -73,6 +73,7 @@ final class Agoraphobia {
     private static boolean sheltered(ServerLevel level, ServerPlayer player) {
         BlockPos eye = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ())
         def pos = new BlockPos.MutableBlockPos()
+        // The heightmap bounds the scan. The block state determines whether glass, leaves, or a partial block provides shelter.
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, eye.getX(), eye.getZ()) - 1
         for (int y = Math.max(eye.getY() + 1, level.getMinY()); y <= top; y++) {
             pos.set(eye.getX(), y, eye.getZ())

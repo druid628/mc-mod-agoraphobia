@@ -8,7 +8,7 @@ class ExposurePolicySpec extends Specification {
     private final settings = new ExposureSettings(1.0d, 60, 1.0d, 120)
 
     @Unroll
-    def 'time #time is #expected'() {
+    def 'clock tick #time falls in the #expected exposure period'() {
         expect:
         policy.periodAt(time) == expected
 
@@ -22,7 +22,7 @@ class ExposurePolicySpec extends Specification {
         -1     || ExposurePeriod.NIGHT
     }
 
-    def 'period controls interval and damage'() {
+    def 'the current exposure period determines the interval and damage'() {
         given:
         def custom = new ExposureSettings(2.0d, 3, 0.5d, 7)
 
@@ -36,7 +36,7 @@ class ExposurePolicySpec extends Specification {
         18_000 | 7        | 0.5d
     }
 
-    def 'settings reject unsafe values'() {
+    def 'settings reject negative damage and intervals below one tick'() {
         when:
         new ExposureSettings(dayDamage, dayInterval, nightDamage, nightInterval)
 
