@@ -8,6 +8,8 @@ In Overworld survival and adventure, open sky deals half a heart every 3 seconds
 
 ## Install and build
 
+Built with Apache Groovy, Gradle, and Spock for Minecraft Forge.
+
 Use Minecraft Java Edition 26.4.1 with Forge 68.0.2. Put `agoraphobia-0.1.0.jar` in the Forge profile's `mods` folder. For multiplayer, put the same JAR in the server's `mods` folder and in each player's Forge profile. Groovy is bundled.
 
 With JDK 25, run `./gradlew clean build` (Windows: `gradlew.bat clean build`). Use `build/libs/agoraphobia-0.1.0.jar` for installation. The build uses Gradle 9.7.1, ForgeGradle 7.0.29, Groovy 5.0.8, Spock 2.4 for Groovy 5, and Forge Jar-in-Jar 0.2.3. Run `./gradlew test` for the timing and policy specs.
