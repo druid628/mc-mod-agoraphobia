@@ -16,6 +16,8 @@ There is, after all, an entire world beneath your feet.
 
 In Overworld Survival and Adventure modes, exposure to the open sky costs half a heart every three seconds by day, and every six seconds by night, assuming a server running at 20 TPS.
 
+Visit the [Agoraphobia Wiki](https://github.com/druid628/mc-mod-agoraphobia/wiki) for installation help, shelter mechanics, and survival strategies.
+
 ## Installation and development
 
 Built with Apache Groovy, Gradle, and Spock for Minecraft Forge.
