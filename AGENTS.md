@@ -1,5 +1,7 @@
 # Agoraphobia: The Great Indoors
 
+Write player-friendly pull request titles with the changelog in mind. Release Drafter can reuse titles verbatim, so lead with what players will notice, such as “Keep players safe beneath glass roofs”. For internal changes, name the practical effect in plain language without implying a gameplay change.
+
 Agoraphobia is a Groovy Forge mod for Minecraft Java Edition 26.4.1. Use JDK 25 and the checked-in Gradle wrapper.
 
 - Start with [the agent context](.agents_context/README.md) for source locations and verification rules.

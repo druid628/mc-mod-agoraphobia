@@ -6,7 +6,8 @@ plugins {
     id 'net.minecraftforge.jarjar' version '0.2.3'
 }
 
-version = mod_version
+def effectiveModVersion = providers.gradleProperty('mod_version').get()
+version = effectiveModVersion
 group = mod_group
 base.archivesName = mod_id
 
@@ -47,8 +48,15 @@ def correspondingSource = tasks.register('correspondingSource', Zip) {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     from('src') { into 'src' }
-    from('build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew', 'gradlew.bat',
+    from('build.gradle', 'settings.gradle', 'gradlew', 'gradlew.bat',
          'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.md')
+    inputs.property('effectiveModVersion', effectiveModVersion)
+    from('gradle.properties') {
+        filteringCharset = 'UTF-8'
+        filter { String line ->
+            line.startsWith('mod_version=') ? "mod_version=${effectiveModVersion}".toString() : line
+        }
+    }
     from('gradle/wrapper') { into 'gradle/wrapper' }
     from('LICENSES') { into 'LICENSES' }
 }
@@ -85,7 +93,7 @@ tasks.withType(Test).configureEach { useJUnitPlatform() }
 tasks.named('build') { dependsOn tasks.named('jarJar') }
 
 processResources {
-    def properties = [mod_id: mod_id, mod_version: mod_version]
+    def properties = [mod_id: mod_id, mod_version: effectiveModVersion]
     inputs.properties properties
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand properties }
 }

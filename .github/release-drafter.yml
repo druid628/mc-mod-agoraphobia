@@ -1,0 +1,27 @@
+name-template: 'Agoraphobia $RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+tag-prefix: 'v'
+include-commits: true
+change-template: '- $CHANGE_TITLE'
+change-title-escapes: '<*_&'
+categories:
+  - title: Gameplay
+    labels: [gameplay, enhancement, feature]
+  - title: Fixes
+    labels: [bug, fix]
+  - title: Documentation and maintenance
+    labels: [documentation, maintenance, dependencies]
+exclude-labels: [skip-changelog]
+template: |
+  ## What's changed
+
+  $CHANGES
+
+  ### Installation
+
+  Use the Forge build and Minecraft Java Edition version listed for this file.
+  Groovy comes bundled in the mod JAR.
+
+  Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.
+
+  This is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.

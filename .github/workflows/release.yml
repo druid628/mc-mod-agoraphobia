@@ -24,12 +24,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Resolve release version and CurseForge channel
         run: |
-          version=$(sed -n 's/^mod_version=//p' gradle.properties)
           tag_pattern='^v([0-9]+\.[0-9]+\.[0-9]+)(-(.+))?$'
-          if [[ ! "$GITHUB_REF_NAME" =~ $tag_pattern || "${BASH_REMATCH[1]}" != "$version" ]]; then
-            echo "::error::Push a tag of the form vX.Y.Z or vX.Y.Z-channel matching mod_version in gradle.properties."
+          if [[ ! "$GITHUB_REF_NAME" =~ $tag_pattern ]]; then
+            echo "::error::Push a tag of the form vX.Y.Z or vX.Y.Z-channel."
             exit 1
           fi
+          version=${BASH_REMATCH[1]}
           suffix=${BASH_REMATCH[3]}
           case "$suffix" in
             ''|release) channel=release ;;
@@ -40,8 +40,9 @@ jobs:
               ;;
           esac
           echo "MOD_JAR=build/libs/agoraphobia-$version.jar" >> "$GITHUB_ENV"
+          echo "MOD_VERSION=$version" >> "$GITHUB_ENV"
           echo "CURSEFORGE_RELEASE_TYPE=$channel" >> "$GITHUB_ENV"
-      - run: ./gradlew clean build
+      - run: ./gradlew clean build "-Pmod_version=$MOD_VERSION"
       - name: Verify packaged artifact
         run: |
           jar tf "$MOD_JAR" > "$RUNNER_TEMP/mod-entries.txt"
@@ -58,6 +59,8 @@ jobs:
           unzip -p "$RUNNER_TEMP/embedded-groovy.jar" META-INF/NOTICE > /dev/null
           unzip -p "$MOD_JAR" META-INF/agoraphobia-source.zip > "$RUNNER_TEMP/corresponding-source.zip"
           unzip -t "$RUNNER_TEMP/corresponding-source.zip"
+          unzip -p "$MOD_JAR" META-INF/mods.toml | grep -Fx "version=\"$MOD_VERSION\""
+          unzip -p "$RUNNER_TEMP/corresponding-source.zip" gradle.properties | grep -Fx "mod_version=$MOD_VERSION"
       - name: Attach JAR to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -83,7 +86,9 @@ jobs:
           fi
           minecraft_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           notes=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)
-          notes=$(printf '%s\n\n%s\n' "$notes" 'Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.')
+          if [[ "$notes" != *'META-INF/agoraphobia-source.zip'* ]]; then
+            notes=$(printf '%s\n\n%s\n' "$notes" 'Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.')
+          fi
           metadata=$(jq -cn --arg notes "$notes" --arg version "$minecraft_version" \
             --arg channel "$CURSEFORGE_RELEASE_TYPE" \
             '{changelog: $notes, changelogType: "markdown", gameVersionNames: [$version, "Forge", "Client", "Server"], releaseType: $channel}')

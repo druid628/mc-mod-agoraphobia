@@ -8,9 +8,7 @@ Before publishing a release, perform the [clean Forge smoke test](verification.m
 
 ## Preparing a release
 
-Set `mod_version` in `gradle.properties`, commit the change, and push the branch.
-
-Once the build has been verified and is ready for release, create and push a corresponding version tag.
+Push the branch with the intended release content. Once the build is verified and you are ready to publish, tag that commit. The numeric part of the tag determines the JAR filename, Forge metadata version, and `mod_version` inside the embedded source ZIP. The checked-in `gradle.properties` supplies the default for local builds.
 
 For example, to release version `0.1.1`:
 
@@ -21,12 +19,20 @@ git push origin v0.1.1
 
 The tag-triggered workflow:
 
-1. Verifies that the release version corresponds to the version tag.
-2. Executes `./gradlew clean build`.
-3. Verifies the presence of Forge metadata and the bundled Groovy runtime.
+1. Validates the tag and resolves the release version and CurseForge channel.
+2. Executes `./gradlew clean build -Pmod_version=<version>`.
+3. Verifies Forge metadata, bundled Groovy, licensing files, and the version embedded in the source archive.
 4. Attaches the unclassified JAR to the corresponding GitHub Release.
 
 Where a corresponding GitHub Release does not already exist, the workflow creates a prerelease with automatically generated release notes.
+
+## Drafting release notes
+
+Release Drafter prepares a Markdown changelog from merged pull requests and direct commits. Use the `gameplay`, `bug`, `documentation`, or `maintenance` labels for categorisation, and `skip-changelog` to omit a pull request. Edit the resulting notes for players before tagging.
+
+Run **Draft release notes** manually from `main` to preview a dry run. Clear the dry-run checkbox to save or update a draft. To update the draft automatically on pushes to `main`, set the Actions repository variable `RELEASE_DRAFTER_ENABLED` to `true` after finishing any hand-written draft you want to preserve. The drafting workflow never publishes or uploads a file.
+
+Before pushing a release tag, set the reviewed GitHub draft's tag to the exact tag you intend to push, including any suffix. The tagged workflow attaches the JAR to a matching draft and reads its body for the CurseForge changelog. Publish that GitHub draft separately when it is ready. The tag push itself can submit the file to CurseForge, even if the matching GitHub release is still a draft.
 
 ## CurseForge publishing
 
@@ -39,7 +45,7 @@ Within the GitHub repository, navigate to **Settings â†’ Secrets and variables â
 | `CURSEFORGE_PROJECT_ID` | Variable | Numeric CurseForge project ID |
 | `CURSEFORGE_TOKEN` | Secret | CurseForge author upload token |
 
-The tag determines the CurseForge release type. Keep `mod_version` numeric, such as `0.1.1`, and add any suffix only to the tag.
+The tag determines the CurseForge release type. The suffix selects the channel without changing the numeric version in the JAR.
 
 | Tag | CurseForge release type |
 | --- | --- |
