@@ -22,14 +22,25 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
-      - name: Check release version
+      - name: Resolve release version and CurseForge channel
         run: |
           version=$(sed -n 's/^mod_version=//p' gradle.properties)
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Push a tag of the form vX.Y.Z matching mod_version in gradle.properties."
+          tag_pattern='^v([0-9]+\.[0-9]+\.[0-9]+)(-(.+))?$'
+          if [[ ! "$GITHUB_REF_NAME" =~ $tag_pattern || "${BASH_REMATCH[1]}" != "$version" ]]; then
+            echo "::error::Push a tag of the form vX.Y.Z or vX.Y.Z-channel matching mod_version in gradle.properties."
             exit 1
           fi
+          suffix=${BASH_REMATCH[3]}
+          case "$suffix" in
+            ''|release) channel=release ;;
+            alpha|beta) channel=$suffix ;;
+            *)
+              channel=alpha
+              echo "::warning::Unrecognised release tag suffix. CurseForge channel defaults to alpha."
+              ;;
+          esac
           echo "MOD_JAR=build/libs/agoraphobia-$version.jar" >> "$GITHUB_ENV"
+          echo "CURSEFORGE_RELEASE_TYPE=$channel" >> "$GITHUB_ENV"
       - run: ./gradlew clean build
       - name: Verify packaged artifact
         run: |
@@ -64,17 +75,12 @@ jobs:
         env:
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          CURSEFORGE_RELEASE_TYPE: ${{ vars.CURSEFORGE_RELEASE_TYPE || 'alpha' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ ! "$CURSEFORGE_PROJECT_ID" =~ ^[0-9]+$ || -z "$CURSEFORGE_TOKEN" ]]; then
             echo "::error::Set a numeric CURSEFORGE_PROJECT_ID and a CURSEFORGE_TOKEN secret."
             exit 1
           fi
-          case "$CURSEFORGE_RELEASE_TYPE" in
-            alpha|beta|release) ;;
-            *) echo "::error::CURSEFORGE_RELEASE_TYPE must be alpha, beta, or release."; exit 1 ;;
-          esac
           minecraft_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           notes=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)
           notes=$(printf '%s\n\n%s\n' "$notes" 'Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.')

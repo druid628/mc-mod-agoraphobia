@@ -38,9 +38,17 @@ Within the GitHub repository, navigate to **Settings â†’ Secrets and variables â
 |---|---|---|
 | `CURSEFORGE_PROJECT_ID` | Variable | Numeric CurseForge project ID |
 | `CURSEFORGE_TOKEN` | Secret | CurseForge author upload token |
-| `CURSEFORGE_RELEASE_TYPE` | Variable (optional) | `alpha`, `beta`, or `release` |
 
-Where no release type is specified, the workflow defaults to `alpha`.
+The tag determines the CurseForge release type. Keep `mod_version` numeric, such as `0.1.1`, and add any suffix only to the tag.
+
+| Tag | CurseForge release type |
+| --- | --- |
+| `v0.1.1` or `v0.1.1-release` | Release |
+| `v0.1.1-alpha` | Alpha |
+| `v0.1.1-beta` | Beta |
+| `v0.1.1-stuffnthangs` or any other unrecognised suffix | Alpha, with a workflow warning |
+
+You can remove any old `CURSEFORGE_RELEASE_TYPE` repository variable. GitHub Release status is independent of the CurseForge channel.
 
 Once configured, the tag-triggered workflow submits the same JAR and GitHub release notes to CurseForge. CurseForge is responsible for reviewing the submitted file.
 
