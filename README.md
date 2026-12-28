@@ -28,7 +28,7 @@ Damage is measured in health points (two per heart), accepts 0–100, and can be
 
 ## Playtest checklist
 
-See [developer documentation](doc/development.md) and [release verification](doc/verification.md) for implementation details and dedicated server smoke-test results.
+See the [developer guide](doc/development.md), [release verification](doc/verification.md), and [tagged release instructions](doc/releases.md).
 
 - In a fresh Forge profile, load a test world. Set noon and midnight using `/time set 6000` and `/time set 18000`. Check half-heart damage every 3 and 6 seconds of continuous exposure. Disable natural regeneration for easier observation.
 - Build wall-free roofs of stone, leaves, glass, and slabs. Check safety beneath each and in a cave. Check that open rain and open water still allow damage.
