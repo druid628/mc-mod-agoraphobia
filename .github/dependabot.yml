@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Update Forge and the Minecraft compatibility target together.
+      - dependency-name: "net.minecraftforge:forge"
+      # Keep Groovy on the major version targeted by the Spock BOM.
+      - dependency-name: "org.apache.groovy:groovy"
+        update-types: ["version-update:semver-major"]
