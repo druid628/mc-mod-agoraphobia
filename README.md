@@ -1,6 +1,10 @@
 # Agoraphobia
 
-The great indoors awaits. In Overworld survival and adventure, open sky deals half a heart every 3 seconds by day and every 6 seconds by night at 20 TPS.
+**The great indoors awaits.**
+
+Agoraphobia turns a familiar survival instinct into a way of life. When open sky hurts, the world pushes you underground. Carve a home into a hillside, connect your bases by tunnel, and make every trip to the surface count. A roof will keep you safe, but the deeper you dig, the more the world feels like yours.
+
+In Overworld survival and adventure, open sky deals half a heart every 3 seconds by day and every 6 seconds by night at 20 TPS.
 
 ## Install and build
 
