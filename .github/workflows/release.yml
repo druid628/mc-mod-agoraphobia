@@ -1,0 +1,75 @@
+name: Publish tagged build
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Check release version
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Push a tag of the form vX.Y.Z matching mod_version in gradle.properties."
+            exit 1
+          fi
+          echo "MOD_JAR=build/libs/agoraphobia-$version.jar" >> "$GITHUB_ENV"
+      - run: ./gradlew clean build
+      - name: Verify packaged artifact
+        run: |
+          jar tf "$MOD_JAR" > "$RUNNER_TEMP/mod-entries.txt"
+          grep -Fx 'META-INF/mods.toml' "$RUNNER_TEMP/mod-entries.txt"
+          grep -Fx 'META-INF/jarjar/metadata.json' "$RUNNER_TEMP/mod-entries.txt"
+          grep -E '^META-INF/jarjar/groovy-[^/]+\.jar$' "$RUNNER_TEMP/mod-entries.txt"
+      - name: Attach JAR to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if ! gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -Fx "${MOD_JAR##*/}"; then
+              gh release upload "$GITHUB_REF_NAME" "$MOD_JAR"
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" "$MOD_JAR" --verify-tag --generate-notes --prerelease
+          fi
+      - name: Submit JAR to CurseForge
+        if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
+        env:
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_RELEASE_TYPE: ${{ vars.CURSEFORGE_RELEASE_TYPE || 'alpha' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$CURSEFORGE_PROJECT_ID" =~ ^[0-9]+$ || -z "$CURSEFORGE_TOKEN" ]]; then
+            echo "::error::Set a numeric CURSEFORGE_PROJECT_ID and a CURSEFORGE_TOKEN secret."
+            exit 1
+          fi
+          case "$CURSEFORGE_RELEASE_TYPE" in
+            alpha|beta|release) ;;
+            *) echo "::error::CURSEFORGE_RELEASE_TYPE must be alpha, beta, or release."; exit 1 ;;
+          esac
+          minecraft_version=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          notes=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)
+          metadata=$(jq -cn --arg notes "$notes" --arg version "$minecraft_version" \
+            --arg channel "$CURSEFORGE_RELEASE_TYPE" \
+            '{changelog: $notes, changelogType: "markdown", gameVersionNames: [$version, "Forge", "Client", "Server"], releaseType: $channel}')
+          curl --fail-with-body --silent --show-error \
+            --header "X-Api-Token: $CURSEFORGE_TOKEN" \
+            --form-string "metadata=$metadata" --form "file=@$MOD_JAR" \
+            "https://minecraft.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file"

@@ -48,6 +48,16 @@ class ExposureTrackerSpec extends Specification {
         tracker.tick(player, true, 12_000, settings, policy).shouldDamage()
     }
 
+    def 'sunrise applies the shorter interval immediately and resets progress'() {
+        given:
+        90.times { tracker.tick(player, true, 23_999, settings, policy) }
+
+        expect:
+        tracker.tick(player, true, 24_000, settings, policy).damage() == 1.0d
+        !tracker.tick(player, true, 24_001, settings, policy).shouldDamage()
+        tracker.ticksFor(player) == 1
+    }
+
     def 'players have independent histories'() {
         given:
         def other = UUID.randomUUID()

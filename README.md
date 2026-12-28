@@ -1,8 +1,14 @@
 # Agoraphobia
 
-The great indoors awaits. In Overworld survival and adventure, open sky deals half a heart every 3 seconds by day and every 6 seconds by night at 20 TPS.
+**The great indoors awaits.**
+
+Agoraphobia turns a familiar survival instinct into a way of life. When open sky hurts, the world pushes you underground. Carve a home into a hillside, connect your bases by tunnel, and make every trip to the surface count. A roof will keep you safe, but the deeper you dig, the more the world feels like yours.
+
+In Overworld survival and adventure, open sky deals half a heart every 3 seconds by day and every 6 seconds by night at 20 TPS.
 
 ## Install and build
+
+Built with Apache Groovy, Gradle, and Spock for Minecraft Forge.
 
 Use Minecraft Java Edition 26.4.1 with Forge 68.0.2. Put `agoraphobia-0.1.0.jar` in the Forge profile's `mods` folder. For multiplayer, put the same JAR in the server's `mods` folder and in each player's Forge profile. Groovy is bundled.
 
@@ -28,7 +34,7 @@ Damage is measured in health points (two per heart), accepts 0–100, and can be
 
 ## Playtest checklist
 
-See [developer documentation](doc/development.md) and [release verification](doc/verification.md) for implementation details and dedicated server smoke-test results.
+See the [developer guide](doc/development.md), [release verification](doc/verification.md), and [tagged release instructions](doc/releases.md).
 
 - In a fresh Forge profile, load a test world. Set noon and midnight using `/time set 6000` and `/time set 18000`. Check half-heart damage every 3 and 6 seconds of continuous exposure. Disable natural regeneration for easier observation.
 - Build wall-free roofs of stone, leaves, glass, and slabs. Check safety beneath each and in a cave. Check that open rain and open water still allow damage.
