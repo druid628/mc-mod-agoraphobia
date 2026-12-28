@@ -56,11 +56,13 @@ The tag determines the CurseForge release type. The suffix selects the channel w
 
 You can remove any old `CURSEFORGE_RELEASE_TYPE` repository variable. GitHub Release status is independent of the CurseForge channel.
 
-Once configured, the tag-triggered workflow submits the same JAR and GitHub release notes to CurseForge. CurseForge is responsible for reviewing the submitted file.
+Once configured, the tag-triggered workflow submits the same JAR and GitHub release notes to CurseForge. The file's display name matches the full tag, such as `v0.1.1-beta`. The downloaded JAR keeps its versioned filename. CurseForge is responsible for reviewing the submitted file.
 
 GitHub and CurseForge therefore receive the same release artefact, rather than independently built distributions.
 
 Publish the unclassified JAR with its embedded source ZIP, MPL licence, and upstream Groovy notices intact. For manual releases, include a visible source note such as “Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.” Verify the outer JAR and nested Groovy notices before publishing. See [SOURCE.md](../SOURCE.md) and [third-party notices](../THIRD-PARTY-NOTICES.md).
+
+CurseForge rejected the original 0.1.1 upload because its embedded source ZIP contained `gradlew.bat`. The distributed source ZIP now omits that launcher while retaining the source and build configuration. The release workflow checks for `.bat` and `.exe` files in the outer JAR and nested archives before uploading.
 
 Set the CurseForge project licence to MPL 2.0 for the newly licensed distribution. GitHub can detect the root licence once the change reaches the default branch. Historical uploads and the remote project settings require separate maintainer review.
 

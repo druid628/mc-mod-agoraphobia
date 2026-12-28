@@ -61,6 +61,26 @@ jobs:
           unzip -t "$RUNNER_TEMP/corresponding-source.zip"
           unzip -p "$MOD_JAR" META-INF/mods.toml | grep -Fx "version=\"$MOD_VERSION\""
           unzip -p "$RUNNER_TEMP/corresponding-source.zip" gradle.properties | grep -Fx "mod_version=$MOD_VERSION"
+          python3 - "$MOD_JAR" <<'PY'
+          from io import BytesIO
+          from sys import argv
+          from zipfile import ZipFile
+
+          def check_archive(archive, path):
+              for entry in archive.infolist():
+                  if entry.is_dir():
+                      continue
+                  name = entry.filename.lower()
+                  location = f"{path}!/{entry.filename}"
+                  if name.endswith((".bat", ".exe")):
+                      raise SystemExit(f"CurseForge disallows this file: {location}")
+                  if name.endswith((".zip", ".jar")):
+                      with ZipFile(BytesIO(archive.read(entry))) as nested:
+                          check_archive(nested, location)
+
+          with ZipFile(argv[1]) as jar:
+              check_archive(jar, argv[1])
+          PY
       - name: Attach JAR to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,8 +110,8 @@ jobs:
             notes=$(printf '%s\n\n%s\n' "$notes" 'Corresponding MPL 2.0 source is inside the mod JAR at `META-INF/agoraphobia-source.zip`.')
           fi
           metadata=$(jq -cn --arg notes "$notes" --arg version "$minecraft_version" \
-            --arg channel "$CURSEFORGE_RELEASE_TYPE" \
-            '{changelog: $notes, changelogType: "markdown", gameVersionNames: [$version, "Forge", "Client", "Server"], releaseType: $channel}')
+            --arg channel "$CURSEFORGE_RELEASE_TYPE" --arg displayName "$GITHUB_REF_NAME" \
+            '{displayName: $displayName, changelog: $notes, changelogType: "markdown", gameVersionNames: [$version, "Forge", "Client", "Server"], releaseType: $channel}')
           curl --fail-with-body --silent --show-error \
             --header "X-Api-Token: $CURSEFORGE_TOKEN" \
             --form-string "metadata=$metadata" --form "file=@$MOD_JAR" \

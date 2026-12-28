@@ -48,7 +48,8 @@ def correspondingSource = tasks.register('correspondingSource', Zip) {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     from('src') { into 'src' }
-    from('build.gradle', 'settings.gradle', 'gradlew', 'gradlew.bat',
+    // CurseForge scans nested archives and rejects Windows batch files.
+    from('build.gradle', 'settings.gradle', 'gradlew',
          'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.md')
     inputs.property('effectiveModVersion', effectiveModVersion)
     from('gradle.properties') {
